@@ -316,3 +316,32 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .bg, .hint.pulse, .btn.primary::after, .pick-art i, .lx-cell .vaga, .lx-trackLabel { animation: none; }
 }
+
+/* ---------- peça com cena 3D guiada ---------- */
+.scn { position: absolute; z-index: 2; inset: 0; overflow-y: auto; padding: max(64px, calc(env(safe-area-inset-top) + 48px)) 16px max(32px, env(safe-area-inset-bottom)); }
+.scn-in { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; justify-items: center; text-align: center; }
+.scn-head { display: grid; gap: 10px; justify-items: center; }
+.scn-head h1 { font: 800 clamp(30px, 8vw, 40px)/1.02 var(--font-display), sans-serif; text-wrap: balance; }
+.scn-head .why { color: var(--ink); opacity: .85; max-width: 38ch; }
+.scn-stage { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 68vh; border-radius: 28px; overflow: hidden; }
+.scn-stage canvas { touch-action: pan-y; }
+.scn-count { position: absolute; top: 14px; right: 16px; font: 700 12px var(--font-body); letter-spacing: .08em; color: var(--muted); }
+.scn-steps { list-style: none; padding: 0; width: 100%; display: grid; gap: 6px; text-align: left; }
+.scn-steps button { all: unset; box-sizing: border-box; display: flex; gap: 12px; align-items: flex-start; width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 14px; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1.4; }
+.scn-steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scn-steps b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); font-size: 13px; }
+.scn-steps .on { background: var(--surface); color: var(--ink); }
+.scn-steps .on b { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.scn-ctl { display: flex; gap: 10px; }
+.scn-next { min-width: 220px; margin-top: 4px; }
+.scn-final { position: absolute; z-index: 1; left: 0; right: 0; top: 52px; height: 42vh; }
+@media (min-width: 900px) {
+  .scn-final { top: 0; bottom: 0; height: auto; width: min(54%, calc(100vw - 464px)); }
+  .scn { padding-top: 96px; }
+  .scn-in { max-width: 1060px; grid-template-columns: 1fr 1fr; gap: 20px 48px; justify-items: stretch; text-align: left; align-items: start; }
+  .scn-head { grid-column: 1; justify-items: start; }
+  .scn-head h1 { font-size: 52px; }
+  .scn-stage { grid-column: 2; grid-row: 1 / span 4; max-height: 74vh; }
+  .scn-steps, .scn-ctl, .scn-next, .scn-other { grid-column: 1; justify-self: start; }
+  .scn-steps { max-width: 480px; }
+}

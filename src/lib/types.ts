@@ -156,6 +156,15 @@ export interface LightConfig {
   next: string;
 }
 
+/** Cena 3D guiada: um modelo, os textos dos passos e o tempo de cada um. */
+export interface SceneConfig {
+  model: "agenda" | "roda";
+  /** texto de cada passo (o 1º é o estado inicial) */
+  steps: string[];
+  /** ms que cada passo fica na tela (mesmo tamanho de steps) */
+  dur: number[];
+}
+
 /** Uma das peças oferecidas ao lead. Cada uma tem o seu fluxo de unboxing e a sua tabela de preço. */
 export interface Piece {
   id: string;
@@ -174,6 +183,8 @@ export interface Piece {
   center?: string;
   /** (light) conteúdo da peça */
   light?: LightConfig;
+  /** (opcional) modelo 3D animado passo a passo (ObjectScene) no lugar do unboxing; depois segue para a tela final */
+  scene?: SceneConfig;
   /** textos que sobrescrevem os do lead nesta peça */
   copy?: Partial<Copy>;
   pricing: Pricing;

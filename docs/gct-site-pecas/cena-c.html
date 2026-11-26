@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roda do Método RODA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: consultiva, de estúdio; mostra o objeto funcionando, sem slogan.
+   IDEA: a mesa de luz da clínica (negatoscópio): apagado é agenda vazia, aceso é agenda cheia.
+   PICTURE: duas cenas grandes, cada uma com o objeto em uso, passo a passo.
+   COLOUR and TYPE: grafite e osso, uma luz quente como único acento; Archivo.
+   LAYOUT: título curto, as duas cenas lado a lado (empilham no celular), passos abaixo de cada cena. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#16181b);--ink:light-dark(#1f2226,#ecebe6);--mute:light-dark(#5d6268,#a3a7ac);--card:light-dark(#ffffff,#1f2226);--line:light-dark(#dcd8ce,#30343a);--glow:#ffcf8a;--gra:#2e3135}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:transparent;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.lede{color:var(--mute);max-width:62ch;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(16px,3vw,32px);margin-top:28px}
+
+.op{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.op header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 18px 10px;flex-wrap:wrap}
+.op h2{font-size:22px;margin:0;font-weight:800}
+.tag{font-size:13px;color:var(--mute)}
+.stage{position:relative;aspect-ratio:140/190;background:#dedad0;transition:background 1s}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage.dark{background:#1a1b1d}
+.steps{list-style:none;margin:0;padding:12px 12px 4px;display:grid;gap:6px}
+.steps button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--mute)}
+.steps button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.steps b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:13px}
+.steps .on{background:light-dark(#f4f0e6,#262a2f);color:var(--ink)}
+.steps .on b{background:var(--gra);color:#fff;border-color:var(--gra)}
+.ctl{display:flex;gap:10px;padding:8px 18px 18px;flex-wrap:wrap}
+.ctl button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.ctl button.pri{background:var(--gra);color:#fff;border-color:var(--gra)}
+.ctl button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.notes{color:var(--mute);font-size:14px;max-width:80ch}
+.notes li{margin-bottom:4px}
+/* animação: cada grupo muda de lugar conforme o passo */
+.mv{transform-box:view-box;transform-origin:0 0;transition:transform 1.3s cubic-bezier(.45,0,.2,1),opacity .9s}
+.fade{transition:opacity 1s}
+#A .plate{transform:none}
+#A[data-s="0"] .plate,#A[data-s="1"] .plate{transform:translate(0,-74px)}
+#A .on{opacity:0}
+#A[data-s="3"] .on,#A[data-s="4"] .on{opacity:1}
+#A .halo,#A .led{opacity:0}
+#A[data-s="3"] .led,#A[data-s="4"] .led{opacity:1}#A[data-s="3"] .halo,#A[data-s="4"] .halo{opacity:.45}
+#A .body{transition:fill 1s}
+#A[data-s="3"] .body,#A[data-s="4"] .body{fill:#141516}
+#A[data-s="3"] .btn{animation:press .5s .1s}
+@keyframes press{50%{transform:scale(.8)}}
+.btn{transform-box:fill-box;transform-origin:center}
+.phone{opacity:0;transform:translate(150px,40px)}
+#A[data-s="4"] .phone{animation:tap 3.4s forwards}
+#A[data-s="4"] .ripple circle{animation:rip 1.2s .9s 2 both}
+.ripple circle{opacity:0;transform-box:fill-box;transform-origin:center}
+@keyframes rip{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.2)}}
+#A .phone{--tx:82px;--ty:80px}
+#C .phone{--tx:-15.5px;--ty:-12px;--fx:-43px;--fy:-91px}
+#C .phone{animation:none}#C[data-s="5"] .phone{animation:tap 3.4s forwards}#C[data-s="5"] .ripple circle{animation:rip 1.2s .9s 2 both}#C[data-s="4"] .ripple circle{animation:none}
+@keyframes tap{0%{opacity:0;transform:translate(150px,40px) scale(.62)}
+ 35%,55%{opacity:1;transform:translate(var(--tx),var(--ty)) scale(.62)}
+ 100%{opacity:1;transform:translate(var(--fx,26px),var(--fy,-66px)) scale(1.72)}}
+@media(prefers-reduced-motion:reduce){.mv,.fade,.stage{transition:none}#A[data-s="4"] .phone,#C[data-s="5"] .phone{animation:none;opacity:1;transform:translate(var(--fx,26px),var(--fy,-66px)) scale(1.72)}[data-s="4"] .ripple circle,#A[data-s="3"] .btn{animation:none}}
+</style>
+</head>
+<body>
+<main style="padding:8px">
+<section class="op">
+<header><h2>C · Roda do Método RODA</h2><span class="tag">no estilo dos vídeos da GCT, NFC no centro</span></header>
+<div class="stage" id="C" data-s="1">
+<svg viewBox="-81.5 -111 163 222" role="img" aria-label="Roda do Método RODA no estilo dos vídeos da GCT">
+<defs><filter id="blurC" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter><clipPath id="placaC"><path d="M-54 -104H54a10 10 0 0 1 10 10V94a10 10 0 0 1 -10 10H-54a10 10 0 0 1 -10 -10V-94a10 10 0 0 1 10 -10Z M41.01 -41.01 A58 58 0 0 0 -41.01 -41.01 L-18.38 -18.38 A26 26 0 0 1 18.38 -18.38 Z" clip-rule="evenodd"/></clipPath><linearGradient id="gctV" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7B3FC4"/><stop offset=".5" stop-color="#9B5CE0"/><stop offset="1" stop-color="#C9A3F0"/></linearGradient></defs>
+<ellipse cx="0" cy="106" rx="62" ry="3" fill="#000" opacity=".18" filter="url(#blurC)"/>
+<rect x="-64" y="-104" width="128" height="208" rx="10" fill="#141516" transform="translate(1.4 2.4)"/>
+<g id="disco"><circle r="60" fill="#f2f0ea"/><g transform="rotate(0)"><g transform="translate(0 -51)"><circle r="5.6" fill="none" stroke="#1d1e20" stroke-width=".4"/><path class="acc-s" d="M0 -5.6 A5.6 5.6 0 0 1 5.60 -0.00" fill="none" stroke="#1d1e20" stroke-width="1.3"/><text text-anchor="middle" dominant-baseline="central" font-size="7" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20">R</text></g>
+<text y="-40" text-anchor="middle" dominant-baseline="central" font-size="7.2" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20">Reconhecimento.</text>
+<text y="-32" text-anchor="middle" dominant-baseline="central" font-size="5" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20" letter-spacing=".3">ETAPA 1 DE 4</text></g><g transform="rotate(90)"><g transform="translate(0 -51)"><circle r="5.6" fill="none" stroke="#1d1e20" stroke-width=".4"/><path class="acc-s" d="M0 -5.6 A5.6 5.6 0 0 1 0.00 5.60" fill="none" stroke="#1d1e20" stroke-width="1.3"/><text text-anchor="middle" dominant-baseline="central" font-size="7" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20">O</text></g>
+<text y="-40" text-anchor="middle" dominant-baseline="central" font-size="7.2" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20">Oportunidade.</text>
+<text y="-32" text-anchor="middle" dominant-baseline="central" font-size="5" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20" letter-spacing=".3">ETAPA 2 DE 4</text></g><g transform="rotate(180)"><g transform="translate(0 -51)"><circle r="5.6" fill="none" stroke="#1d1e20" stroke-width=".4"/><path class="acc-s" d="M0 -5.6 A5.6 5.6 0 1 1 -5.60 0.00" fill="none" stroke="#1d1e20" stroke-width="1.3"/><text text-anchor="middle" dominant-baseline="central" font-size="7" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20">D</text></g>
+<text y="-40" text-anchor="middle" dominant-baseline="central" font-size="7.2" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20">Decisão.</text>
+<text y="-32" text-anchor="middle" dominant-baseline="central" font-size="5" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20" letter-spacing=".3">ETAPA 3 DE 4</text></g><g transform="rotate(270)"><g transform="translate(0 -51)"><circle r="5.6" fill="none" stroke="#1d1e20" stroke-width=".4"/><circle class="acc-s" r="5.6" fill="none" stroke="#1d1e20" stroke-width="1.3"/><text text-anchor="middle" dominant-baseline="central" font-size="7" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20">A</text></g>
+<text y="-40" text-anchor="middle" dominant-baseline="central" font-size="7.2" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20">Amplificação.</text>
+<text y="-32" text-anchor="middle" dominant-baseline="central" font-size="5" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#1d1e20" letter-spacing=".3">ETAPA 4 DE 4</text></g></g>
+<path d="M-54 -104H54a10 10 0 0 1 10 10V94a10 10 0 0 1 -10 10H-54a10 10 0 0 1 -10 -10V-94a10 10 0 0 1 10 -10Z M41.01 -41.01 A58 58 0 0 0 -41.01 -41.01 L-18.38 -18.38 A26 26 0 0 1 18.38 -18.38 Z" fill="#232427" fill-rule="evenodd"/>
+<g stroke="#2d2e33" stroke-width=".45" fill="none" clip-path="url(#placaC)"><path d="M-56 -100V100"/><path d="M-44 -100V100"/><path d="M-32 -100V100"/><path d="M-20 -100V100"/><path d="M-8 -100V100"/><path d="M4 -100V100"/><path d="M16 -100V100"/><path d="M28 -100V100"/><path d="M40 -100V100"/><path d="M52 -100V100"/><path d="M-60 -96H60"/><path d="M-60 -84H60"/><path d="M-60 -72H60"/><path d="M-60 -60H60"/><path d="M-60 -48H60"/><path d="M-60 -36H60"/><path d="M-60 -24H60"/><path d="M-60 -12H60"/><path d="M-60 0H60"/><path d="M-60 12H60"/><path d="M-60 24H60"/><path d="M-60 36H60"/><path d="M-60 48H60"/><path d="M-60 60H60"/><path d="M-60 72H60"/><path d="M-60 84H60"/><path d="M-60 96H60"/></g>
+<path d="M41.01 -41.01 A58 58 0 0 0 -41.01 -41.01 L-18.38 -18.38 A26 26 0 0 1 18.38 -18.38 Z" fill="none" stroke="#232427" stroke-width="1.2"/>
+<g transform="translate(-54 -96.6) scale(0.10526) translate(-21 -21)"><path d="M148.64 37.75A79 79 0 1 0 176.65 80.89A15 15 0 0 0 147.54 88.15A49 49 0 1 1 130.17 61.39A15 15 0 0 0 148.64 37.75Z" fill="#f2f0ea"/><path class="acc" d="M117.26 138.8L171.36 96.31A15 15 0 0 0 152.83 72.72L98.74 115.2A15 15 0 0 0 117.26 138.8Z" fill="#f2f0ea"/><path d="M337.86 44.14A79 79 0 1 0 337.86 155.86A15 15 0 0 0 316.65 134.65A49 49 0 1 1 316.65 65.35A15 15 0 0 0 337.86 44.14Z" fill="#f2f0ea"/><path d="M380 51L481 51A15 15 0 0 0 481 21L380 21A15 15 0 0 0 380 51ZM415.5 36L415.5 164A15 15 0 0 0 445.5 164L445.5 36A15 15 0 0 0 415.5 36Z" fill="#f2f0ea"/></g>
+<text x="54" y="-94" text-anchor="end" dominant-baseline="central" font-size="5.4" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#f2f0ea">@grupogct_</text>
+<path d="M-12.21 -14.55 A19 19 0 1 0 9.50 -16.45" fill="none" stroke="#f2f0ea" stroke-width="1.6"/><polygon points="6.73,-18.05 10.80,-18.71 8.20,-14.20" fill="#f2f0ea"/>
+<g id="botao"><path d="M13.30 -1.62 L13.37 -0.91 L14.99 -0.54 L14.99 0.54 L13.37 0.91 L13.30 1.62 L13.30 1.62 L13.20 2.32 L14.68 3.06 L14.42 4.12 L12.76 4.08 L12.53 4.75 L12.53 4.75 L12.26 5.41 L13.53 6.48 L13.02 7.45 L11.42 7.02 L11.03 7.61 L11.03 7.61 L10.61 8.19 L11.58 9.53 L10.86 10.35 L9.41 9.54 L8.89 10.03 L8.89 10.03 L8.34 10.49 L8.96 12.03 L8.07 12.65 L6.85 11.52 L6.23 11.87 L6.23 11.87 L5.59 12.18 L5.82 13.82 L4.81 14.21 L3.89 12.82 L3.21 13.01 L3.21 13.01 L2.51 13.16 L2.35 14.82 L1.27 14.95 L0.71 13.38 L0.00 13.40 L0.00 13.40 L-0.71 13.38 L-1.27 14.95 L-2.35 14.82 L-2.51 13.16 L-3.21 13.01 L-3.21 13.01 L-3.89 12.82 L-4.81 14.21 L-5.82 13.82 L-5.59 12.18 L-6.23 11.87 L-6.23 11.87 L-6.85 11.52 L-8.07 12.65 L-8.96 12.03 L-8.34 10.49 L-8.89 10.03 L-8.89 10.03 L-9.41 9.54 L-10.86 10.35 L-11.58 9.53 L-10.61 8.19 L-11.03 7.61 L-11.03 7.61 L-11.42 7.02 L-13.02 7.45 L-13.53 6.48 L-12.26 5.41 L-12.53 4.75 L-12.53 4.75 L-12.76 4.08 L-14.42 4.12 L-14.68 3.06 L-13.20 2.32 L-13.30 1.62 L-13.30 1.62 L-13.37 0.91 L-14.99 0.54 L-14.99 -0.54 L-13.37 -0.91 L-13.30 -1.62 L-13.30 -1.62 L-13.20 -2.32 L-14.68 -3.06 L-14.42 -4.12 L-12.76 -4.08 L-12.53 -4.75 L-12.53 -4.75 L-12.26 -5.41 L-13.53 -6.48 L-13.02 -7.45 L-11.42 -7.02 L-11.03 -7.61 L-11.03 -7.61 L-10.61 -8.19 L-11.58 -9.53 L-10.86 -10.35 L-9.41 -9.54 L-8.89 -10.03 L-8.89 -10.03 L-8.34 -10.49 L-8.96 -12.03 L-8.07 -12.65 L-6.85 -11.52 L-6.23 -11.87 L-6.23 -11.87 L-5.59 -12.18 L-5.82 -13.82 L-4.81 -14.21 L-3.89 -12.82 L-3.21 -13.01 L-3.21 -13.01 L-2.51 -13.16 L-2.35 -14.82 L-1.27 -14.95 L-0.71 -13.38 L-0.00 -13.40 L-0.00 -13.40 L0.71 -13.38 L1.27 -14.95 L2.35 -14.82 L2.51 -13.16 L3.21 -13.01 L3.21 -13.01 L3.89 -12.82 L4.81 -14.21 L5.82 -13.82 L5.59 -12.18 L6.23 -11.87 L6.23 -11.87 L6.85 -11.52 L8.07 -12.65 L8.96 -12.03 L8.34 -10.49 L8.89 -10.03 L8.89 -10.03 L9.41 -9.54 L10.86 -10.35 L11.58 -9.53 L10.61 -8.19 L11.03 -7.61 L11.03 -7.61 L11.42 -7.02 L13.02 -7.45 L13.53 -6.48 L12.26 -5.41 L12.53 -4.75 L12.53 -4.75 L12.76 -4.08 L14.42 -4.12 L14.68 -3.06 L13.20 -2.32 L13.30 -1.62Z M9.9 0a9.9 9.9 0 1 0-19.8 0a9.9 9.9 0 1 0 19.8 0Z" fill="#2c2d31" fill-rule="evenodd" stroke="#45474c" stroke-width=".3"/><circle cy="-11.8" r="1.1" fill="#f2f0ea"/></g>
+<circle r="9.4" fill="#232427"/><g transform="translate(-7.5 -7.5) scale(0.09494) translate(-21 -21)"><path d="M148.64 37.75A79 79 0 1 0 176.65 80.89A15 15 0 0 0 147.54 88.15A49 49 0 1 1 130.17 61.39A15 15 0 0 0 148.64 37.75Z" fill="#f2f0ea"/><path class="acc" d="M117.26 138.8L171.36 96.31A15 15 0 0 0 152.83 72.72L98.74 115.2A15 15 0 0 0 117.26 138.8Z" fill="#f2f0ea"/></g>
+<text x="0" y="41" text-anchor="middle" dominant-baseline="central" font-size="5.8" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#f2f0ea" letter-spacing=".3">GIRE A RODA</text>
+<text x="-54" y="66" dominant-baseline="central" font-size="6.9" font-weight="700" font-family="Archivo,sans-serif" style="font-stretch:112%" fill="#f2f0ea">Agenda cheia não é sorte.</text>
+<text class="acc" x="-54" y="83" dominant-baseline="central" font-size="16" font-family="Instrument Serif,serif" font-style="italic" fill="#f2f0ea">É método.</text>
+<rect x="-54" y="96.1" width="108" height=".8" fill="#f2f0ea"/><rect class="acc" x="-54" y="95.3" width="27" height="2.4" fill="#f2f0ea"/>
+<g class="ripple" fill="none" stroke="#c98a2b" stroke-width="1.2"><circle cx="0" cy="0" r="6"/><circle cx="0" cy="0" r="10"/></g>
+<g class="phone"><rect width="50" height="96" rx="7" fill="#1b1d20"/><rect x="3" y="7" width="44" height="82" rx="3" fill="#fff"/>
+<rect x="6" y="10" width="38" height="5" rx="2.5" fill="#eceae4"/><text x="25" y="13.7" text-anchor="middle" font-size="2.6" fill="#5d6268" font-family="Archivo,sans-serif">camu3d.com.br/gct</text>
+<g font-family="Archivo,sans-serif" font-weight="800" font-size="4.2" fill="#1f2226"><text x="6" y="22">Ideias de peças</text><text x="6" y="26.8">para os clientes</text><text x="6" y="31.6">da GCT</text></g>
+<g font-family="Archivo,sans-serif" font-size="2.4" font-weight="600"><rect x="6" y="35" width="12" height="5" rx="2.5" fill="#1a1b1d"/><text x="12" y="38.3" text-anchor="middle" fill="#fff">Médicos</text>
+<rect x="19.5" y="35" width="15" height="5" rx="2.5" fill="none" stroke="#cfccc4" stroke-width=".4"/><text x="27" y="38.3" text-anchor="middle" fill="#5d6268">Advogados</text>
+<rect x="36" y="35" width="10" height="5" rx="2.5" fill="none" stroke="#cfccc4" stroke-width=".4"/><text x="41" y="38.3" text-anchor="middle" fill="#5d6268">Outros</text></g>
+<image href="data:image/jpeg;base64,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" x="6" y="43" width="38" height="30.4" preserveAspectRatio="none"/>
+<text x="6" y="77.6" font-family="Archivo,sans-serif" font-weight="800" font-size="3" fill="#1f2226">Agenda cheia é método</text>
+<rect x="6" y="80" width="38" height="6" rx="3" fill="#1a1b1d"/><text x="25" y="84" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="600" font-size="2.8" fill="#fff">Quero uma amostra</text></g>
+</svg>
+</div>
+<ol class="steps" data-for="C">
+<li><button data-k="1"><b>1</b>Chega a roda: logo da GCT no alto, a chamada deles embaixo. Na janela, ETAPA 1 DE 4, Reconhecimento.</button></li>
+<li><button data-k="2"><b>2</b>Um quarto de volta no anel: Oportunidade. O anel em volta da letra avança, como no vídeo.</button></li>
+<li><button data-k="3"><b>3</b>Mais um quarto: Decisão.</button></li>
+<li><button data-k="4"><b>4</b>Mais um: Amplificação. O anel fecha. O G do centro fica sempre em pé.</button></li>
+<li><button data-k="5"><b>5</b>Com o celular encostado no G, o NFC abre a página de ideias para os clientes da GCT.</button></li>
+</ol>
+<div class="ctl"><button class="pri" data-play="C">Pausar</button><button data-restart="C">Recomeçar</button></div>
+</section>
+</main>
+<script>
+{
+const STEPS={A:4,C:5};
+const DUR={A:[0,2600,2800,3200,5200],C:[0,2600,2400,2400,3200,5200]};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st={};
+// roda do C: o disco e o botao giram juntos; cada passo = -90 graus (anti-horario)
+const disco=document.getElementById('disco'), botao=document.getElementById('botao');
+if(!disco) {}
+let ang=0, raf=0;
+const pose=a=>{ang=a; if(!disco) return; disco.setAttribute('transform',`rotate(${a})`); botao.setAttribute('transform',`rotate(${a})`);};
+const girar=k=>{ const alvo=-90*(Math.min(k,4)-1); let d=((ang-alvo)%360+360)%360; if(d>180) d-=360; const de=ang, para=ang-d;
+  cancelAnimationFrame(raf); if(reduce||d===0){pose(((para%360)+360)%360-360*(para<0?1:0)); pose(para); return;}
+  const t0=performance.now(), ms=900; const f=now=>{const x=Math.min(1,(now-t0)/ms), e=x<.5?2*x*x:1-((-2*x+2)**2)/2; pose(de+(para-de)*e); if(x<1) raf=requestAnimationFrame(f); else pose(((para%360)+360)%360===0?0:para);}; raf=requestAnimationFrame(f); };
+const set=(id,k)=>{
+  const s=document.getElementById(id); s.dataset.s=String(k);
+  if(id==='C') girar(Math.max(k,1));
+  else s.classList.toggle('dark', k>=3);
+  document.querySelectorAll(`.steps[data-for="${id}"] button`).forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
+};
+const tick=id=>{
+  const o=st[id]; if(!o.play) return;
+  o.k = o.k>=STEPS[id] ? 1 : o.k+1;
+  if(o.k===1 && id!=='C'){ const s=document.getElementById(id); s.dataset.s='0'; void s.offsetWidth; }
+  set(id,o.k); o.t=setTimeout(()=>tick(id),DUR[id][o.k]);
+};
+for(const id of ['A','C'].filter(i=>document.getElementById(i))){
+  st[id]={k:1,play:!reduce,t:0};
+  set(id,1);
+  const pb=document.querySelector(`[data-play="${id}"]`);
+  const sync=()=>pb.textContent=st[id].play?'Pausar':'Reproduzir';
+  pb.addEventListener('click',()=>{const o=st[id];o.play=!o.play;clearTimeout(o.t);sync();if(o.play)o.t=setTimeout(()=>tick(id),600);});
+  document.querySelector(`[data-restart="${id}"]`).addEventListener('click',()=>{const o=st[id];clearTimeout(o.t);o.k=0;o.play=true;sync();tick(id);});
+  document.querySelectorAll(`.steps[data-for="${id}"] button`).forEach(b=>b.addEventListener('click',()=>{const o=st[id];clearTimeout(o.t);o.play=false;sync();o.k=+b.dataset.k;set(id,o.k);}));
+  sync();
+  if(st[id].play) st[id].t=setTimeout(()=>tick(id),DUR[id][1]+({A:0,C:1400})[id]);
+}
+}
+</script>
+<script>
+{ // informa a altura para a pagina que embute este arquivo num iframe
+  const enviar=()=>parent!==window&&parent.postMessage({gctAltura:document.documentElement.scrollHeight},'*');
+  new ResizeObserver(enviar).observe(document.body); addEventListener('load',enviar);
+}
+</script>
+</body>
+</html>

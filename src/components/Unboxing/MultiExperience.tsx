@@ -6,6 +6,7 @@ import type { LeadData, Piece } from "@/lib/types";
 import { track } from "@/lib/track";
 import Experience, { themeVars } from "./Experience";
 import LightExperience from "./LightExperience";
+import SceneExperience from "./SceneExperience";
 
 /** Tela de escolha + um fluxo de unboxing por peça (cada `kind` tem o seu). */
 export default function MultiExperience({ lead }: { lead: LeadData }) {
@@ -29,6 +30,7 @@ export default function MultiExperience({ lead }: { lead: LeadData }) {
   if (piece) {
     const o = pieces.find((p) => p.id !== piece.id);
     const other = o ? { label: `Abrir também: ${o.name} →`, go: () => pick(o) } : undefined;
+    if (piece.scene) return <SceneExperience key={piece.id} lead={lead} piece={piece} other={other} />;
     return piece.kind === "light"
       ? <LightExperience key={piece.id} lead={lead} piece={piece} other={other} />
       : <Experience key={piece.id} lead={lead} piece={piece} other={other} />;
