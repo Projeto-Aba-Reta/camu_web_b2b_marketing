@@ -12,7 +12,6 @@ import SceneExperience from "./SceneExperience";
 export default function MultiExperience({ lead }: { lead: LeadData }) {
   const pieces = lead.pieces ?? [];
   const [id, setId] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
   const pk = lead.picker;
 
   useEffect(() => {
@@ -21,7 +20,6 @@ export default function MultiExperience({ lead }: { lead: LeadData }) {
       const q = new URLSearchParams(location.search).get("piece");
       if (q && (lead.pieces ?? []).some((p) => p.id === q)) setId(q);
     }
-    setMounted(true);
   }, [lead.slug, lead.pieces]);
 
   const pick = (p: Piece) => { track(lead.slug, "pick_piece", p.id); setId(p.id); };
@@ -42,7 +40,7 @@ export default function MultiExperience({ lead }: { lead: LeadData }) {
       <div className="grain" aria-hidden />
       <header className="top"><div className="brand">{lead.name}</div></header>
       <div className="pick">
-        <motion.div className="pick-head" initial={{ opacity: 0, y: 14 }} animate={{ opacity: mounted ? 1 : 0, y: 0 }}>
+        <motion.div className="pick-head" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
           {pk && <p className="eyebrow">{pk.eyebrow}</p>}
           <h1>{pk?.title ?? "Escolha uma caixa."}</h1>
           {pk?.body && <p className="why">{pk.body}</p>}
@@ -50,14 +48,14 @@ export default function MultiExperience({ lead }: { lead: LeadData }) {
         <div className="pick-grid">
           {pieces.map((p, i) => (
             <motion.button key={p.id} className="pick-card glass" onClick={() => pick(p)}
-              initial={{ opacity: 0, y: 24 }} animate={{ opacity: mounted ? 1 : 0, y: 0 }} transition={{ delay: 0.25 + i * 0.15 }}
+              initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.15 }}
               whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }}>
               <span className={`pick-art ${p.kind}`} aria-hidden>
                 {p.kind === "light" ? Array.from({ length: 15 }).map((_, k) => <i key={k} />) : <i />}
               </span>
               <strong>{p.name}</strong>
               <span className="pick-teaser">{p.teaser}</span>
-              <em>{p.kind === "light" ? "Acenda a luz" : "Monte as peças"} →</em>
+              <em>{p.scene ? "Ver a peça" : p.kind === "light" ? "Acenda a luz" : "Monte as peças"} →</em>
             </motion.button>
           ))}
         </div>

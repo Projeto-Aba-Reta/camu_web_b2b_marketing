@@ -14,6 +14,8 @@ export function themeVars(t: LeadData["theme"]): CSSProperties {
   return {
     "--bg": t.bg, "--glow": t.glow, "--ink": t.ink, "--muted": t.muted, "--surface": t.surface,
     "--line": t.line, "--accent": t.accent, "--on-accent": t.onAccent, "--bolt": t.bolt,
+    ...(t.fontDisplay ? { "--font-display": t.fontDisplay } : {}),
+    ...(t.fontBody ? { "--font-body": t.fontBody } : {}),
   } as CSSProperties;
 }
 

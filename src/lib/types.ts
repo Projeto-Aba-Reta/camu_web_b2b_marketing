@@ -37,6 +37,9 @@ export interface Theme {
   box: string;
   lid: string;
   tray: string;
+  /** (opcional) fonte de títulos e de texto da marca; substitui as da Camu na página */
+  fontDisplay?: string;
+  fontBody?: string;
 }
 
 export interface Copy {

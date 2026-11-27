@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
@@ -18,6 +18,44 @@ const S = 0.02;
 const { damp } = THREE.MathUtils;
 const INK = "#1d1e20", BONE = "#f2f0ea", WARM = "#ffcf8a";
 
+/* ---------- identidade GCT ---------- */
+// Logo do cabeçalho do site (viewBox 21 21 475 158): anel do G, traço do G, C e T.
+const LOGO_G = "M148.64 37.75A79 79 0 1 0 176.65 80.89A15 15 0 0 0 147.54 88.15A49 49 0 1 1 130.17 61.39A15 15 0 0 0 148.64 37.75Z";
+const LOGO_STROKE = "M117.26 138.8L171.36 96.31A15 15 0 0 0 152.83 72.72L98.74 115.2A15 15 0 0 0 117.26 138.8Z";
+const LOGO_C = "M337.86 44.14A79 79 0 1 0 337.86 155.86A15 15 0 0 0 316.65 134.65A49 49 0 1 1 316.65 65.35A15 15 0 0 0 337.86 44.14Z";
+const LOGO_T = "M380 51L481 51A15 15 0 0 0 481 21L380 21A15 15 0 0 0 380 51ZM415.5 36L415.5 164A15 15 0 0 0 445.5 164L445.5 36A15 15 0 0 0 415.5 36Z";
+const P = { g: new Path2D(LOGO_G), st: new Path2D(LOGO_STROKE), c: new Path2D(LOGO_C), t: new Path2D(LOGO_T) };
+
+/** Desenha a logo (ou só o símbolo) com o canto superior esquerdo em (x, y); `k` = unidade da página por unidade do SVG. */
+function drawLogo(c: CanvasRenderingContext2D, x: number, y: number, k: number, color: string, symbolOnly = false) {
+  c.save(); c.translate(x, y); c.scale(k, k); c.translate(-21, -21);
+  c.fillStyle = color;
+  c.fill(P.g); c.fill(P.st);
+  if (!symbolOnly) { c.fill(P.c); c.fill(P.t); }
+  c.restore();
+}
+
+/** Archivo largo (112%) como nos títulos da GCT; ignora em silêncio onde o canvas não tem fontStretch. */
+function stretch(c: CanvasRenderingContext2D) {
+  (c as CanvasRenderingContext2D & { fontStretch?: string }).fontStretch = "semi-expanded";
+}
+
+interface Assets { display: string; serif: string; off: HTMLImageElement; on: HTMLImageElement; hero: HTMLImageElement }
+const loadImg = (src: string) => new Promise<HTMLImageElement>((ok) => {
+  const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(i); i.src = src;
+});
+async function loadAssets(): Promise<Assets> {
+  const cs = getComputedStyle(document.body);
+  const display = cs.getPropertyValue("--font-gct-display").trim() || "Archivo, sans-serif";
+  const serif = cs.getPropertyValue("--font-gct-serif").trim() || '"Instrument Serif", Georgia, serif';
+  const [off, on, hero] = await Promise.all([
+    loadImg("/gct/agenda-off.jpg"), loadImg("/gct/agenda-on.jpg"), loadImg("/gct/phone-hero.jpg"),
+    document.fonts.load(`700 20px ${display}`).catch(() => null),
+    document.fonts.load(`italic 400 20px ${serif}`).catch(() => null),
+  ]);
+  return { display, serif, off, on, hero };
+}
+
 /* ---------- texturas (canvas) ---------- */
 function tex(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
   const cv = document.createElement("canvas");
@@ -33,45 +71,22 @@ const rr = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: num
   c.beginPath(); c.roundRect(x, y, w, h, r);
 };
 
-/** Agenda de novembro de 2026 (1º é domingo). `lit` enche os dias úteis; sobra uma vaga. */
-function agendaTex(font: string, lit: boolean) {
-  const K = 10, W = 995, H = 795;
-  return tex(W, H, (c) => {
-    c.fillStyle = "#f6f3ea"; c.fillRect(0, 0, W, H);
-    c.fillStyle = INK;
-    c.font = `800 ${5 * K}px ${font}`; c.textBaseline = "middle";
-    c.fillText("AGENDA", 5 * K, 7 * K);
-    c.font = `600 ${3.2 * K}px ${font}`; c.textAlign = "right";
-    c.fillText("NOVEMBRO", W - 5 * K, 7 * K); c.textAlign = "left";
-    const gx = 5 * K, gy = 14 * K, cw = (W - 10 * K) / 7, ch = (H - gy - 5 * K) / 5;
-    c.font = `600 ${2.4 * K}px ${font}`; c.fillStyle = "#8d9196";
-    "DSTQQSS".split("").forEach((d, i) => c.fillText(d, gx + i * cw + 1.5 * K, 12 * K));
-    for (let d = 1; d <= 30; d++) {
-      const i = d - 1, col = i % 7, row = Math.floor(i / 7);
-      const x = gx + col * cw, y = gy + row * ch;
-      c.strokeStyle = "#d8d4c8"; c.lineWidth = 0.6 * K; c.strokeRect(x, y, cw, ch);
-      c.fillStyle = "#8d9196"; c.font = `600 ${2.2 * K}px ${font}`;
-      c.fillText(String(d), x + 1.2 * K, y + 2.4 * K);
-      const util = col >= 1 && col <= 5;
-      if (lit && util && d !== 27) {
-        for (let s = 0; s < 3; s++) {
-          c.fillStyle = s === 2 ? "#c96a4b" : "#e08a5f";
-          rr(c, x + 1.2 * K, y + (4.4 + s * 3.1) * K, cw - 2.4 * K, 2.4 * K, 0.8 * K); c.fill();
-        }
-      }
-    }
-  });
-}
+/** Agenda semanal SEG a SEX, 08 às 15: apagada (vazia) e acesa (blocos escuros, poucas vagas). */
+const imgTex = (img: HTMLImageElement) => {
+  const t = new THREE.Texture(img);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+  return t;
+};
 
 /** Tela do celular: a página de ideias (mesma da rota /gct). */
-function phoneTex(font: string) {
+function phoneTex(font: string, hero: HTMLImageElement) {
   const K = 10, W = 500, H = 960;
   return tex(W, H, (c) => {
     c.fillStyle = "#1b1d20"; rr(c, 0, 0, W, H, 7 * K); c.fill();
     c.fillStyle = "#fff"; rr(c, 3 * K, 7 * K, 44 * K, 82 * K, 3 * K); c.fill();
     c.fillStyle = "#eceae4"; rr(c, 6 * K, 10 * K, 38 * K, 5 * K, 2.5 * K); c.fill();
     c.textBaseline = "middle"; c.textAlign = "center";
-    c.fillStyle = "#5d6268"; c.font = `${2.6 * K}px ${font}`; c.fillText("camu3d.com.br/gct", 25 * K, 12.6 * K);
+    c.fillStyle = "#5d6268"; c.font = `${2.6 * K}px ${font}`; c.fillText("b2b.camu3d.com.br/p/gct", 25 * K, 12.6 * K);
     c.textAlign = "left"; c.fillStyle = "#1f2226"; c.font = `800 ${4.2 * K}px ${font}`;
     ["Ideias de peças", "para os clientes", "da GCT"].forEach((t, i) => c.fillText(t, 6 * K, (21 + i * 4.8) * K));
     const tabs: [string, number, number, boolean][] = [["Médicos", 6, 12, true], ["Advogados", 19.5, 15, false], ["Outros", 36, 10, false]];
@@ -82,10 +97,10 @@ function phoneTex(font: string) {
       c.fillStyle = on ? "#fff" : "#5d6268"; c.textAlign = "center"; c.fillText(t, (x + w / 2) * K, 37.6 * K);
     });
     c.textAlign = "left";
-    const g = c.createLinearGradient(0, 43 * K, 0, 73 * K); g.addColorStop(0, "#2a2c30"); g.addColorStop(1, "#141516");
-    c.fillStyle = g; rr(c, 6 * K, 43 * K, 38 * K, 30.4 * K, 2 * K); c.fill();
-    c.fillStyle = WARM; c.fillRect(14 * K, 52 * K, 22 * K, 1.2 * K);
-    c.fillStyle = "#f2f0ea"; c.font = `800 ${3.2 * K}px ${font}`; c.fillText("Agenda cheia", 14 * K, 60 * K); c.fillText("é método", 14 * K, 64 * K);
+    c.save(); rr(c, 6 * K, 43 * K, 38 * K, 30.4 * K, 2 * K); c.clip();
+    if (hero.naturalWidth) c.drawImage(hero, 6 * K, 43 * K, 38 * K, 30.4 * K);
+    else { c.fillStyle = "#141516"; c.fillRect(6 * K, 43 * K, 38 * K, 30.4 * K); }
+    c.restore();
     c.fillStyle = "#1f2226"; c.font = `800 ${3 * K}px ${font}`; c.fillText("Agenda cheia é método", 6 * K, 77.6 * K);
     c.fillStyle = "#1a1b1d"; rr(c, 6 * K, 80 * K, 38 * K, 6 * K, 3 * K); c.fill();
     c.fillStyle = "#fff"; c.font = `600 ${2.8 * K}px ${font}`; c.textAlign = "center"; c.fillText("Quero uma amostra", 25 * K, 83.2 * K);
@@ -94,39 +109,50 @@ function phoneTex(font: string) {
 
 /** Barra preta da caixa de luz. */
 function barTex(font: string) {
+  // "GCT · AGENDA CHEIA / É MÉTODO." com a logo no lugar do texto "GCT"
   const K = 10, W = 1080, H = 190;
   return tex(W, H, (c) => {
     c.fillStyle = "#1a1b1d"; c.fillRect(0, 0, W, H);
     c.fillStyle = "#f4f2ec"; c.textBaseline = "middle";
-    c.font = `800 ${9.5 * K}px ${font}`; c.fillText("GCT", 6 * K, 13.5 * K);
-    c.font = `600 ${5 * K}px ${font}`;
-    c.fillText("AGENDA CHEIA", 29 * K, 8 * K); c.fillText("É MÉTODO.", 29 * K, 14.5 * K);
+    drawLogo(c, 6 * K, 4.2 * K, (24 * K) / 475, "#f4f2ec");
+    c.fillRect(33 * K, 3.5 * K, 0.5 * K, 12 * K);
+    c.font = `700 ${5 * K}px ${font}`; stretch(c);
+    c.fillText("AGENDA CHEIA", 36 * K, 8 * K); c.fillText("É MÉTODO.", 36 * K, 14.5 * K);
     c.strokeStyle = "#8d9196"; c.lineWidth = 8; c.lineCap = "round";
     [[4, 2.5], [7, 4.5]].forEach(([r]) => { c.beginPath(); c.arc(79 * K, 9.5 * K, r * K, -0.9, 0.9); c.stroke(); });
     c.fillStyle = "#8d9196"; c.beginPath(); c.arc(79 * K, 9.5 * K, 0.9 * K, 0, 7); c.fill();
   });
 }
 
-/** Face da placa da roda: logo, chamada e anel (a janela do disco fica vazada). */
-function faceTex(font: string) {
+const PLAQUE_CLIP = new Path2D("M-54 -104H54a10 10 0 0 1 10 10V94a10 10 0 0 1 -10 10H-54a10 10 0 0 1 -10 -10V-94a10 10 0 0 1 10 -10Z M41.01 -41.01 A58 58 0 0 0 -41.01 -41.01 L-18.38 -18.38 A26 26 0 0 1 18.38 -18.38 Z");
+
+/** Face da placa da roda no estilo dos reels da GCT: grade fina, logo, @, anel, chamada em serifa e barra de progresso. */
+function faceTex(font: string, serif: string) {
   const K = 8, W = 128 * K, H = 208 * K;
   return tex(W, H, (c) => {
     c.setTransform(K, 0, 0, K, 64 * K, 104 * K);
+    // grade fina em baixo-relevo, só sobre a placa (a janela do disco fica livre)
+    c.save(); c.clip(PLAQUE_CLIP, "evenodd");
+    c.strokeStyle = "#2d2e33"; c.lineWidth = 0.45;
+    for (let x = -56; x <= 52; x += 12) { c.beginPath(); c.moveTo(x, -100); c.lineTo(x, 100); c.stroke(); }
+    for (let y = -96; y <= 96; y += 12) { c.beginPath(); c.moveTo(-60, y); c.lineTo(60, y); c.stroke(); }
+    c.restore();
     c.fillStyle = BONE; c.textBaseline = "middle";
-    c.font = `800 11px ${font}`; c.fillText("GCT", -54, -96);
-    c.font = `700 5.4px ${font}`; c.textAlign = "right"; c.fillText("@grupogct_", 54, -94); c.textAlign = "left";
+    drawLogo(c, -54, -96.6, 0.10526, BONE);
+    c.font = `700 5.4px ${font}`; stretch(c); c.textAlign = "right"; c.fillText("@grupogct_", 54, -94); c.textAlign = "left";
     c.strokeStyle = BONE; c.lineWidth = 1.6;
     c.beginPath(); c.arc(0, 0, 19, (-130 * Math.PI) / 180, (-60 * Math.PI) / 180, true); c.stroke();
     c.beginPath(); c.moveTo(6.7, -18); c.lineTo(10.8, -18.7); c.lineTo(8.2, -14.2); c.closePath(); c.fill();
-    c.textAlign = "center"; c.font = `700 5.8px ${font}`; c.fillText("GIRE A RODA", 0, 41);
-    c.textAlign = "left"; c.font = `700 6.9px ${font}`; c.fillText("Agenda cheia não é sorte.", -54, 66);
-    c.font = `italic 16px "Instrument Serif", Georgia, serif`; c.fillText("É método.", -54, 83);
+    c.textAlign = "center"; c.font = `700 5.8px ${font}`; stretch(c); c.fillText("GIRE A RODA", 0, 41);
+    c.textAlign = "left"; c.font = `700 6.9px ${font}`; stretch(c); c.fillText("Agenda cheia não é sorte.", -54, 66);
+    c.font = `italic 16px ${serif}`; c.fillText("É método.", -54, 83);
     c.fillRect(-54, 96.1, 108, 0.8); c.fillRect(-54, 95.3, 27, 2.4);
   });
 }
 
 const ETAPAS = ["Reconhecimento.", "Oportunidade.", "Decisão.", "Amplificação."];
 /** Disco: a etapa de cada quarto fica a 90° da anterior (a janela mostra a do topo). */
+const LETRAS = ["R", "O", "D", "A"];
 function discTex(font: string) {
   const K = 10, W = 1200;
   return tex(W, W, (c) => {
@@ -137,9 +163,10 @@ function discTex(font: string) {
       c.save(); c.rotate((k * Math.PI) / 2);
       c.strokeStyle = INK; c.lineWidth = 0.4; c.beginPath(); c.arc(0, -51, 5.6, 0, 7); c.stroke();
       c.lineWidth = 1.3; c.beginPath(); c.arc(0, -51, 5.6, -Math.PI / 2, -Math.PI / 2 + ((k + 1) / 4) * Math.PI * 2); c.stroke();
-      c.fillStyle = INK;
+      c.fillStyle = INK; stretch(c);
+      c.font = `700 7px ${font}`; c.fillText(LETRAS[k], 0, -50.6);
       c.font = `700 7.2px ${font}`; c.fillText(t, 0, -40);
-      c.font = `700 5px ${font}`; c.fillText(`ETAPA ${k + 1} DE 4`, 0, -32);
+      c.font = `700 5px ${font}`; c.letterSpacing = "0.3px"; c.fillText(`ETAPA ${k + 1} DE 4`, 0, -32); c.letterSpacing = "0px";
       c.restore();
     });
   });
@@ -211,7 +238,7 @@ function Phone({ on, tap, zoom, ring, phone }: { on: boolean; tap: V3; zoom: V3;
 }
 
 /* ---------- A · negatoscópio ---------- */
-function Agenda({ step, font, phone }: { step: number; font: string; phone: THREE.Texture }) {
+function Agenda({ step, font, phone, as }: { step: number; font: string; phone: THREE.Texture; as: Assets }) {
   const plate = useRef<THREE.Group>(null);
   const lit = useRef<THREE.MeshBasicMaterial>(null);
   const halo = useRef<THREE.MeshBasicMaterial>(null);
@@ -220,7 +247,7 @@ function Agenda({ step, font, phone }: { step: number; font: string; phone: THRE
   const led = useRef<THREE.MeshBasicMaterial>(null);
   const lamp = useRef<THREE.PointLight>(null);
   const t3 = useRef(0);
-  const T = useMemo(() => ({ off: agendaTex(font, false), on: agendaTex(font, true), bar: barTex(font), glow: glowTex() }), [font]);
+  const T = useMemo(() => ({ off: imgTex(as.off), on: imgTex(as.on), bar: barTex(font), glow: glowTex() }), [font, as]);
   const frame = useMemo(() => {
     const s = frameShape(114, 109.5, 5);
     const h = new THREE.Path(); h.moveTo(-46.75, -36.75); h.lineTo(-46.75, 36.75); h.lineTo(46.75, 36.75); h.lineTo(46.75, -36.75); h.closePath();
@@ -266,8 +293,8 @@ function Agenda({ step, font, phone }: { step: number; font: string; phone: THRE
       <mesh geometry={frame} position={[0, -(54.75 - 17), 0]} castShadow receiveShadow>
         <meshStandardMaterial ref={body} color="#232427" roughness={0.45} metalness={0.1} />
       </mesh>
-      <mesh position={[0, -(97 - 17), 12.15]}><planeGeometry args={[108, 19]} /><meshBasicMaterial map={T.bar} toneMapped={false} /></mesh>
-      <mesh position={[44, -(97 - 17), 12.2]}><circleGeometry args={[8, 32]} /><meshBasicMaterial ref={led} color={WARM} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
+      <mesh position={[0, -(97 - 17), 12.75]}><planeGeometry args={[108, 19]} /><meshBasicMaterial map={T.bar} toneMapped={false} /></mesh>
+      <mesh position={[44, -(97 - 17), 12.85]}><circleGeometry args={[8, 32]} /><meshBasicMaterial ref={led} color={WARM} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
       <mesh ref={btn} position={[44, -(97 - 17), 14]} rotation-x={Math.PI / 2}>
         <cylinderGeometry args={[5.5, 5.5, 3, 32]} /><meshStandardMaterial color="#f4f2ec" roughness={0.4} />
       </mesh>
@@ -279,12 +306,13 @@ function Agenda({ step, font, phone }: { step: number; font: string; phone: THRE
 }
 
 /* ---------- C · roda ---------- */
-function Roda({ step, font, phone }: { step: number; font: string; phone: THREE.Texture }) {
+function Roda({ step, font, phone, as }: { step: number; font: string; phone: THREE.Texture; as: Assets }) {
   const disc = useRef<THREE.Mesh>(null);
   const T = useMemo(() => ({
-    face: faceTex(font), disc: discTex(font),
-    g: tex(128, 128, (c) => { c.fillStyle = BONE; c.font = `800 100px ${font}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("G", 64, 70); }),
-  }), [font]);
+    face: faceTex(font, as.serif), disc: discTex(font),
+    // símbolo da GCT (anel + traço), sempre em pé no centro: é onde fica o NFC
+    g: tex(256, 256, (c) => { drawLogo(c, 256 * 0.1, 256 * 0.1, (256 * 0.8) / 158, BONE, true); }),
+  }), [font, as]);
   const plaque = useMemo(() => {
     const s = frameShape(128, 208, 10);
     const h = new THREE.Path();
@@ -323,8 +351,12 @@ function Float({ children }: { children: React.ReactNode }) {
 }
 
 export default function ObjectScene({ model, step }: { model: ObjectModel; step: number }) {
-  const font = useMemo(() => (typeof document === "undefined" ? "sans-serif" : getComputedStyle(document.body).fontFamily || "sans-serif"), []);
-  const phone = useMemo(() => phoneTex(font), [font]);
+  const [as, setAs] = useState<Assets | null>(null);
+  // fontes e imagens precisam estar prontas antes de desenhar as texturas (senão o canvas usa fonte genérica)
+  useEffect(() => { let off = false; loadAssets().then((a) => !off && setAs(a)); return () => { off = true; }; }, []);
+  const font = as?.display ?? "sans-serif";
+  const phone = useMemo(() => (as ? phoneTex(font, as.hero) : null), [as, font]);
+  if (!as || !phone) return null;
   return (
     <Canvas shadows dpr={[1, 2]} camera={{ fov: 30, position: [0, 0.1, model === "agenda" ? 10.5 : 10.2] }} gl={{ antialias: true }}>
       <ambientLight intensity={1.1} />
@@ -332,7 +364,7 @@ export default function ObjectScene({ model, step }: { model: ObjectModel; step:
       <directionalLight position={[-3, 6, 8]} intensity={2.2} castShadow shadow-mapSize={[1024, 1024]} />
       <directionalLight position={[4, -2, 6]} intensity={0.7} color="#ffd9b0" />
       <Float>
-        {model === "agenda" ? <Agenda step={step} font={font} phone={phone} /> : <Roda step={step} font={font} phone={phone} />}
+        {model === "agenda" ? <Agenda step={step} font={font} phone={phone} as={as} /> : <Roda step={step} font={font} phone={phone} as={as} />}
       </Float>
     </Canvas>
   );

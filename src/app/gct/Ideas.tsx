@@ -101,10 +101,10 @@ export default function Ideas({ ideas }: { ideas: Idea[] }) {
   );
 }
 
-// Mesma linguagem do unboxing: fundo escuro, brilho quente, vidro, destaque amarelo.
+// Identidade da GCT: fundo quase preto, brilho violeta, texto claro (docs/2026-11-26-gct-identidade-visual.md).
 const CSS = `
-.gct-root{--ink:#F6EBD3;--muted:#A89B86;--line:rgba(255,255,255,.14);--accent:#F4C04E;--glow:#E08A5F;
-  position:fixed;inset:0;overflow-y:auto;background:#0E0C0A;color:var(--ink);font-family:var(--font-body),system-ui,sans-serif}
+.gct-root{--ink:#F4F0F8;--muted:#A99FB8;--line:rgba(255,255,255,.14);--accent:#9B5CE0;--glow:#7B3FC4;--font-display:var(--font-gct-display);--font-body:var(--font-gct-body);
+  position:fixed;inset:0;overflow-y:auto;background:#0A070E;color:var(--ink);font-family:var(--font-body),system-ui,sans-serif}
 .gct-bg{position:fixed;inset:0;pointer-events:none;background:
   radial-gradient(60% 45% at 50% 0%,color-mix(in srgb,var(--glow) 26%,transparent),transparent 70%),
   radial-gradient(90% 60% at 50% 110%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%);animation:gctb 7s ease-in-out infinite}
@@ -121,7 +121,7 @@ const CSS = `
 .gct-lede{color:var(--muted);font-size:16px;line-height:1.5;margin-bottom:26px;max-width:42ch}
 .gct-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);margin-bottom:22px}
 .gct-tab{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;color:var(--muted);cursor:pointer;font:600 14px var(--font-body);transition:background .2s,color .2s}
-.gct-tab[aria-selected=true]{background:var(--accent);color:#1A140E}
+.gct-tab[aria-selected=true]{background:var(--accent);color:#fff}
 .gct-tab:focus-visible,.gct-cta:focus-visible,.gct-steps button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .gct-grid{display:grid;gap:22px}
 .gct-card{position:relative;padding:22px 18px 14px;border-radius:28px;background:rgba(255,255,255,.06);border:1px solid var(--line);
@@ -136,11 +136,11 @@ const CSS = `
 .gct-steps button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;width:100%;min-height:44px;padding:10px 12px;border-radius:14px;cursor:pointer;color:var(--muted);font-size:14px;line-height:1.4}
 .gct-steps b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:12px}
 .gct-steps .on{background:rgba(255,255,255,.07);color:var(--ink)}
-.gct-steps .on b{background:var(--accent);color:#1A140E;border-color:var(--accent)}
+.gct-steps .on b{background:var(--accent);color:#fff;border-color:var(--accent)}
 .gct-empty{color:var(--muted);padding:28px 0}
 .gct-dock{position:fixed;left:0;right:0;bottom:0;padding:40px 16px max(16px,env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(to top,#0E0C0A 40%,transparent)}
 .gct-cta{pointer-events:auto;position:relative;overflow:hidden;display:grid;place-items:center;max-width:488px;margin:0 auto;min-height:54px;border-radius:999px;
-  background:var(--accent);color:#1A140E;font:800 16px var(--font-body);text-decoration:none;box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 35%,transparent);transition:transform .15s}
+  background:var(--accent);color:#fff;font:800 16px var(--font-body);text-decoration:none;box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 35%,transparent);transition:transform .15s}
 .gct-cta:active{transform:scale(.98)}
 .gct-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);animation:gctsh 4s 1.5s infinite}
 @keyframes gctsh{to{transform:translateX(120%)}}
