@@ -255,7 +255,7 @@ function Agenda({ step, font, phone, as }: { step: number; font: string; phone: 
     const g = new THREE.ExtrudeGeometry(s, { depth: 12, bevelEnabled: true, bevelSize: 0.6, bevelThickness: 0.6, bevelSegments: 2 });
     return g;
   }, []);
-  const isLit = step >= 3, up = step <= 1 ? 74 : 0;
+  const isLit = step >= 3, up = step <= 1 ? 80 : 0;
   const prev = useRef(step);
   useFrame((st, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05);
@@ -278,16 +278,16 @@ function Agenda({ step, font, phone, as }: { step: number; font: string; phone: 
       {/* base e sombra */}
       <mesh position={[0, -(112 - 17), 4]} receiveShadow><boxGeometry args={[122, 5, 10]} /><meshStandardMaterial color="#232427" roughness={0.6} /></mesh>
       {/* luz atrás da placa */}
-      <mesh position={[0, -(43.75 - 17), 0.4]}><planeGeometry args={[93.5, 73.5]} /><meshBasicMaterial color="#f6f3ea" /></mesh>
-      <mesh position={[0, -(43.75 - 17), -2]}><planeGeometry args={[230, 200]} /><meshBasicMaterial ref={halo} map={T.glow} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
+      <mesh position={[0, -37.75, 0.4]}><planeGeometry args={[93.5, 73.5]} /><meshBasicMaterial color="#f6f3ea" /></mesh>
+      <mesh position={[0, -37.75, -2]}><planeGeometry args={[230, 200]} /><meshBasicMaterial ref={halo} map={T.glow} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
       {/* placa da agenda */}
-      <group ref={plate} position={[0, 74, 0]}>
-        <mesh position={[0, -(43.75 - 17), 5]} castShadow>
+      <group ref={plate} position={[0, 80, 0]}>
+        <mesh position={[0, -37.75, 5]} castShadow>
           <boxGeometry args={[99.5, 79.5, 1.6]} />
           <meshStandardMaterial color="#f6f3ea" roughness={0.5} />
         </mesh>
-        <mesh position={[0, -(43.75 - 17), 5.85]}><planeGeometry args={[99.5, 79.5]} /><meshStandardMaterial map={T.off} roughness={0.6} /></mesh>
-        <mesh position={[0, -(43.75 - 17), 5.9]}><planeGeometry args={[99.5, 79.5]} /><meshBasicMaterial ref={lit} map={T.on} transparent opacity={0} toneMapped={false} /></mesh>
+        <mesh position={[0, -37.75, 5.85]}><planeGeometry args={[99.5, 79.5]} /><meshStandardMaterial map={T.off} roughness={0.6} /></mesh>
+        <mesh position={[0, -37.75, 5.9]}><planeGeometry args={[99.5, 79.5]} /><meshBasicMaterial ref={lit} map={T.on} transparent opacity={0} toneMapped={false} /></mesh>
       </group>
       {/* corpo */}
       <mesh geometry={frame} position={[0, -(54.75 - 17), 0]} castShadow receiveShadow>
@@ -299,8 +299,8 @@ function Agenda({ step, font, phone, as }: { step: number; font: string; phone: 
         <cylinderGeometry args={[5.5, 5.5, 3, 32]} /><meshStandardMaterial color="#f4f2ec" roughness={0.4} />
       </mesh>
       <mesh position={[44, -(97 - 17), 15.6]}><circleGeometry args={[2, 24]} /><meshBasicMaterial color="#2e3135" /></mesh>
-      <pointLight ref={lamp} position={[0, -(43.75 - 17), 30]} color={WARM} intensity={0} distance={0} decay={2} />
-      <Phone on={step >= 4} tap={[27, -55, 30]} zoom={[10, -22, 70]} ring={[27, -80, 13]} phone={phone} />
+      <pointLight ref={lamp} position={[0, -37.75, 30]} color={WARM} intensity={0} distance={0} decay={2} />
+      <Phone on={step >= 4} tap={[27, -103, 30]} zoom={[10, -22, 70]} ring={[27, -80, 13]} phone={phone} />
     </group>
   );
 }

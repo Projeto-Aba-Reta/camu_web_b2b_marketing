@@ -23,16 +23,16 @@ const off = (price: number) => Math.ceil((price * 1.25) / 5) * 5;
 const tier = (min: number, max: number | undefined, price: number) => ({ min, ...(max ? { max } : {}), price, was: off(price) });
 
 const roda: Tool[] = [
-  { label: "Reconhecimento", icon: "users", color: "#2BA08F",
+  { label: "Reconhecimento", icon: "eye", color: "#2BA08F",
     represents: "Etapa 1 de 4: o cliente passa a ser reconhecido.",
     meaning: "Etapa 1 do Método RODA: ser reconhecido por quem ainda não conhece o cliente." },
-  { label: "Oportunidade", icon: "mail", color: "#C96A4B",
+  { label: "Oportunidade", icon: "target", color: "#C96A4B",
     represents: "Etapa 2 de 4: o reconhecimento vira oportunidade.",
     meaning: "Etapa 2 do Método RODA: transformar o reconhecimento em oportunidades de conversa." },
-  { label: "Decisão", icon: "chart", color: "#F4C04E",
+  { label: "Decisão", icon: "check", color: "#F4C04E",
     represents: "Etapa 3 de 4: a decisão de marcar o atendimento.",
     meaning: "Etapa 3 do Método RODA: conduzir a oportunidade até a decisão de agendar." },
-  { label: "Amplificação", icon: "calendar", color: "#9BAE8C",
+  { label: "Amplificação", icon: "megaphone", color: "#9BAE8C",
     represents: "Etapa 4 de 4: quem já é cliente amplifica o método.",
     meaning: "Etapa 4 do Método RODA: ampliar o resultado do método para além do primeiro atendimento." },
 ];

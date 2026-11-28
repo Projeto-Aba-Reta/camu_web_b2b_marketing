@@ -78,6 +78,25 @@ function path(ctx: CanvasRenderingContext2D, kind: ToolIcon) {
       ctx.moveTo(40, 106); ctx.lineTo(216, 106);
       ctx.moveTo(66, 152); ctx.lineTo(112, 152);
       break;
+    case "eye": // reconhecimento: ser visto
+      ctx.moveTo(34, 128); ctx.quadraticCurveTo(128, 36, 222, 128); ctx.quadraticCurveTo(128, 220, 34, 128);
+      ctx.moveTo(158, 128); ctx.arc(128, 128, 30, 0, Math.PI * 2);
+      break;
+    case "target": // oportunidade: alvo na mira
+      ctx.arc(128, 128, 86, 0, Math.PI * 2);
+      ctx.moveTo(180, 128); ctx.arc(128, 128, 52, 0, Math.PI * 2);
+      ctx.moveTo(129, 128); ctx.lineTo(128.1, 128);
+      break;
+    case "check": // decisão: confirmado
+      ctx.arc(128, 128, 86, 0, Math.PI * 2);
+      ctx.moveTo(84, 130); ctx.lineTo(116, 162); ctx.lineTo(176, 96);
+      break;
+    case "megaphone": // amplificação: o método se espalha
+      ctx.moveTo(48, 106); ctx.lineTo(96, 106); ctx.lineTo(160, 58); ctx.lineTo(160, 198); ctx.lineTo(96, 150); ctx.lineTo(48, 150); ctx.closePath();
+      ctx.moveTo(78, 150); ctx.lineTo(90, 200);
+      ctx.moveTo(188, 100); ctx.quadraticCurveTo(208, 128, 188, 156);
+      ctx.moveTo(206, 78); ctx.quadraticCurveTo(244, 128, 206, 178);
+      break;
   }
   ctx.stroke();
 }

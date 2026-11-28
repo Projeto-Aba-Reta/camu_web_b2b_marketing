@@ -4,7 +4,8 @@ export type Stage = "closed" | "opening" | "play" | "done";
 
 export type ToolIcon =
   | "sheet" | "clock" | "calendar" | "folder" | "chart"
-  | "chat" | "mail" | "code" | "users" | "card";
+  | "chat" | "mail" | "code" | "users" | "card"
+  | "eye" | "target" | "check" | "megaphone";
 
 export interface Tool {
   label: string;
