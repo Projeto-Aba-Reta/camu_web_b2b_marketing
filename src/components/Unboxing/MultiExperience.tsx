@@ -50,9 +50,28 @@ export default function MultiExperience({ lead }: { lead: LeadData }) {
             <motion.button key={p.id} className="pick-card glass" onClick={() => pick(p)}
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.15 }}
               whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }}>
-              <span className={`pick-art ${p.kind}`} aria-hidden>
-                {p.kind === "light" ? Array.from({ length: 15 }).map((_, k) => <i key={k} />) : <i />}
-              </span>
+              {lead.slug === "gct" ? (
+                p.id === "roda" ? (
+                  <span className="pick-art gct-roda" aria-hidden>
+                    <span className="gr-top"><b>GCT</b><small>@grupogct_</small></span>
+                    <span className="gr-win"><i>R</i></span>
+                    <span className="gr-gire">GIRE A RODA</span>
+                    <span className="gr-call">Agenda cheia<br />não é sorte.</span>
+                    <em>É método.</em>
+                    <span className="gr-bar" />
+                  </span>
+                ) : (
+                  <span className="pick-art gct-agenda" aria-hidden>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/gct/agenda-on.jpg" alt="" />
+                    <span className="ga-bar"><b>GCT</b><span>AGENDA CHEIA<br />É MÉTODO.</span></span>
+                  </span>
+                )
+              ) : (
+                <span className={`pick-art ${p.kind}`} aria-hidden>
+                  {p.kind === "light" ? Array.from({ length: 15 }).map((_, k) => <i key={k} />) : <i />}
+                </span>
+              )}
               <strong>{p.name}</strong>
               <span className="pick-teaser">{p.teaser}</span>
               <em>{p.scene ? "Ver a peça" : p.kind === "light" ? "Acenda a luz" : "Monte as peças"} →</em>

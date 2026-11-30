@@ -204,6 +204,24 @@ button { font: inherit; color: inherit; }
 .pick-art.light i:nth-child(3n) { animation-delay: .4s; }
 .pick-art.light i:nth-child(4n) { animation-delay: .9s; }
 @keyframes flick { 50% { opacity: .35; } }
+/* GCT: mini do cartão da Roda e da caixa de luz da Agenda */
+.pick-art.gct-roda { position: relative; display: block; width: 78px; height: 126px; border-radius: 8px; background: #1a1b1d; border: 1px solid #34353a; text-align: left; padding: 6px 6px; margin-block: 2px; box-shadow: 0 8px 22px rgba(0,0,0,.45); color: #EFE8D8; }
+.pick-art.gct-roda .gr-top { display: flex; justify-content: space-between; align-items: center; }
+.pick-art.gct-roda .gr-top b { font: 800 8px var(--font-display), sans-serif; }
+.pick-art.gct-roda .gr-top small { font: 700 4px var(--font-body), sans-serif; opacity: .8; }
+.pick-art.gct-roda .gr-win { position: absolute; left: 50%; top: 22px; width: 48px; height: 48px; margin-left: -24px; border-radius: 50%; background: #EFE8D8; display: grid; place-items: center; overflow: hidden; }
+.pick-art.gct-roda .gr-win i { font: normal 800 15px var(--font-display), sans-serif; color: #1a1b1d; animation: spin 14s linear infinite; }
+.pick-art.gct-roda .gr-win::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 5px solid #EFE8D8; background: conic-gradient(from 225deg, transparent 0 90deg, #1a1b1d 0); mask: radial-gradient(circle, transparent 0 15px, #000 16px); -webkit-mask: radial-gradient(circle, transparent 0 15px, #000 16px); }
+.pick-art.gct-roda .gr-gire { position: absolute; top: 76px; left: 0; right: 0; text-align: center; font: 700 4px var(--font-body), sans-serif; letter-spacing: .06em; }
+.pick-art.gct-roda .gr-call { position: absolute; left: 6px; top: 88px; font: 700 6px/1.15 var(--font-body), sans-serif; }
+.pick-art.gct-roda em { position: absolute; left: 6px; top: 106px; font: italic 10px var(--font-display), Georgia, serif; }
+.pick-art.gct-roda .gr-bar { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 1px; background: #EFE8D8; }
+.pick-art.gct-roda .gr-bar::before { content: ""; position: absolute; left: 0; top: -1px; width: 25%; height: 3px; background: #EFE8D8; }
+.pick-art.gct-agenda { display: block; width: 124px; height: auto; margin-block: 2px; border-radius: 6px; overflow: hidden; background: #1a1b1d; box-shadow: 0 0 20px rgba(201,163,240,.35), 0 8px 20px rgba(0,0,0,.4); }
+.pick-art.gct-agenda img { display: block; width: 100%; height: auto; }
+.pick-art.gct-agenda .ga-bar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; color: #EFE8D8; }
+.pick-art.gct-agenda .ga-bar b { font: 800 10px var(--font-display), sans-serif; padding-right: 6px; border-right: 1px solid #EFE8D8; }
+.pick-art.gct-agenda .ga-bar span { font: 700 6px/1.15 var(--font-body), sans-serif; }
 @media (min-width: 700px) { .pick-grid { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- Raio-X da Agenda (fluxo "acenda") ---------- */
